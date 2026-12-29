@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>대기업 그룹 관리 창</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--text:#191919;--text2:#666;--line:#e2e2de;--grid:#ececea;--in:#d63a3b;--out:#1b64be;--s1:#257de0;
+  --chip-in-bg:#fde8e8;--chip-out-bg:#e4effc;--chip-nt-bg:#f0f0f0}
+@media (prefers-color-scheme: dark){:root{--bg:#111;--surface:#191919;--text:#efefef;--text2:#9c9c9c;--line:#2c2c2c;--grid:#262626;--in:#eb6263;--out:#338ced;--s1:#338ced;
+  --chip-in-bg:#3a1f1f;--chip-out-bg:#1a2a40;--chip-nt-bg:#2a2a2a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+header{padding:14px 20px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-size:18px;margin:0} .sub{color:var(--text2)}
+.wrap{padding:0 20px 30px;max-width:1500px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 6px} .card h3{font-size:13px;margin:12px 0 4px}
+.note{color:var(--text2);font-size:12px;line-height:1.6}
+.mini{color:var(--text2);font-size:11px}
+.chip{border-radius:10px;padding:1px 7px;font-size:11px;white-space:nowrap}
+.chip.in{background:var(--chip-in-bg);color:var(--in)} .chip.out{background:var(--chip-out-bg);color:var(--out)} .chip.nt{background:var(--chip-nt-bg);color:var(--text2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:6px;padding:5px 12px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--text);color:var(--surface)}
+.ov{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.oc{border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer} .oc:hover{background:var(--bg)}
+.oc .t{font-weight:700} .oc.on{outline:2px solid var(--text)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--text2);font-weight:600;background:var(--surface)}
+td.l,th.l{text-align:left} .pos{color:var(--in)} .neg{color:var(--out)}
+tr.sec td{background:var(--bg);font-weight:600;text-align:left}
+a{color:var(--s1)}
+.tblwrap{overflow:auto}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:8px;padding:0 5px;color:var(--text2);margin-left:4px}
+.famhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* 휴대폰 화면 */
+@media (max-width:700px){
+  body{font-size:12px}
+  header{padding:10px 10px 4px} h1{font-size:16px}
+  .wrap{padding:0 6px 24px} .card{padding:10px 9px;margin:8px 0}
+  th{white-space:normal;vertical-align:bottom}
+  .tblwrap{-webkit-overflow-scrolling:touch}
+  .tblwrap td:first-child,.tblwrap th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;box-shadow:1px 0 0 var(--grid)}
+  .tblwrap td:first-child{white-space:normal;min-width:110px;max-width:150px}
+  .ov{grid-template-columns:1fr 1fr} .oc svg{width:100%}
+  .tblwrap td.l.mini{white-space:normal;min-width:110px}
+}
+</style>
+</head>
+<body>
+<header><h1>대기업 그룹 관리 창</h1><span class="sub" id="hdr"></span><a href="dashboard.html">← 자금 흐름 지도로</a> <a href="watchlist.html" target="_blank">관심종목 창 →</a> <a href="search.html" target="_blank">종목 검색 →</a></header>
+<div class="wrap">
+  <div class="card">
+    <h2>그룹 한눈에: 그룹 돈이 들어오나 빠지나</h2>
+    <div class="note">그룹 판정은 카테고리 칸과 같은 규칙입니다 (상장 계열사 바구니의 거래대금·상승÷하락·참여·상대강도 20/60일·외국인+기관 수급, 3일 연속일 때만 바뀜). 흐름 점수 = 최근 20거래일 판정 점수 평균. 수익률은 계열사 단순 평균, 순매수는 외국인+기관 20일 합(억원). 카드를 누르면 계열사가 사업별로 나옵니다.</div>
+    <div class="ov" id="ov"></div>
+  </div>
+  <div class="card" id="detail"></div>
+  <div class="card note" id="foot"></div>
+</div>
+<script src="dashboard_data.js"></script>
+<script src="watch.js"></script>
+<script>
+const F=window.FLOW||{}, G=F.group_view;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=(v,d=1,sgn=false)=>v==null||isNaN(v)?'–':(sgn&&v>0?'+':'')+Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cls=v=>v==null?'':(v>0?'pos':v<0?'neg':'');
+const chip=f=>!f||!f.verdict?'<span class="chip nt">자료 부족</span>':`<span class="chip ${f.verdict==='유입'?'in':f.verdict==='유출'?'out':'nt'}">${esc(f.verdict)}</span>`;
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null;};
+const sum=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0):null;};
+const rowsOf=g=>g.families.flatMap(f=>f.rows);
+const tv=c=>`https://www.tradingview.com/chart/?symbol=KRX:${c}`, nv=c=>`https://m.stock.naver.com/domestic/stock/${c}/total`;
+function sparkSvg(vals,W=180,H=40){
+  if(!vals||vals.length<2) return '<span class="mini">추이 없음</span>';
+  const mn=Math.min(...vals),mx=Math.max(...vals),r=(mx-mn)||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W).toFixed(1)},${(H-2-(v-mn)/r*(H-4)).toFixed(1)}`).join(' ');
+  const col=vals[vals.length-1]>=vals[0]?'var(--in)':'var(--out)';
+  const y100=H-2-(100-mn)/r*(H-4);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${y100>0&&y100<H?`<line x1="0" x2="${W}" y1="${y100}" y2="${y100}" stroke="var(--grid)" stroke-dasharray="3 3"/>`:''}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`;
+}
+function why(f){
+  if(!f||!f.scores) return '';
+  const lab={dv:'거래대금',ud:'상승÷하락',part:'참여',rs_s:'RS20',rs_l:'RS60',sup:'수급'};
+  return Object.entries(f.scores).filter(([,v])=>v!=null).map(([k,v])=>`${lab[k]||k} ${v>0?'+':''}${v}`).join(' · ');
+}
+let cur=null;
+function overview(){
+  document.getElementById('ov').innerHTML=G.groups.map(g=>{
+    const R=rowsOf(g), fo=sum(R.map(r=>r.foreign_20_eok)), og=sum(R.map(r=>r.organ_20_eok));
+    const s20=g.flow?g.flow.score20:null;
+    return `<div class="oc${cur===g.id?' on':''}" data-g="${g.id}"><div class="t">${esc(g.name)} ${chip(g.flow)}</div>
+      <div class="mini">계열사 ${R.length}개 · 흐름 점수 <b class="${cls(s20)}">${n(s20,0,true)}</b></div>
+      ${sparkSvg(g.spark)}
+      <div class="mini">20일 <b class="${cls(avg(R.map(r=>r.ret_20)))}">${n(avg(R.map(r=>r.ret_20)),1,true)}%</b> · 60일 <span class="${cls(avg(R.map(r=>r.ret_60)))}">${n(avg(R.map(r=>r.ret_60)),1,true)}%</span></div>
+      <div class="mini">외국인 <span class="${cls(fo)}">${n(fo,0,true)}억</span> · 기관 <span class="${cls(og)}">${n(og,0,true)}억</span></div></div>`;
+  }).join('');
+  document.querySelectorAll('.oc').forEach(e=>e.onclick=()=>{cur=e.dataset.g;location.hash=cur;render();});
+}
+function famBlock(f,g0){
+  const R=f.rows;
+  const bySec={}; R.forEach(r=>(bySec[r.sector]=bySec[r.sector]||[]).push(r));
+  const secFlow=Object.fromEntries((f.sectors||[]).map(s=>[s.name,s.flow]));
+  const secs=Object.keys(bySec).sort((a,b)=>(avg(bySec[b].map(r=>r.ret_20))??-1e9)-(avg(bySec[a].map(r=>r.ret_20))??-1e9));
+  let h=`<h3 class="famhead">${esc(f.name)} ${chip(f.flow)} <span class="mini">${f.flow?why(f.flow):''}${f.flow&&f.flow.metrics?` · 거래대금 비율 ${n(f.flow.metrics.dv_ratio,2)} · 상승÷하락 ${n(f.flow.metrics.ud_ratio,2)} · 수급 ${n(f.flow.metrics.sup_ratio,1,true)}%`:''}</span> ${sparkSvg(f.spark,140,28)}</h3>`;
+  h+=`<div class="tblwrap"><table><tr><th class="l">사업 / 계열사</th><th class="l">메모</th><th class="l">대시보드 칸</th><th class="l">상태</th><th>종가</th><th>20일 %</th><th>60일 %</th><th>52주 위치 %</th><th>RS60 %p</th><th>일 거래대금 억</th><th>외국인 20일 억</th><th>기관 20일 억</th><th class="l">차트</th></tr>`;
+  secs.forEach(s=>{
+    const rs=bySec[s], fo=sum(rs.map(r=>r.foreign_20_eok)), og=sum(rs.map(r=>r.organ_20_eok)), a20=avg(rs.map(r=>r.ret_20));
+    h+=`<tr class="sec"><td colspan="13">${esc(s)} <span class="mini">${rs.length}개 · 20일 평균 <span class="${cls(a20)}">${n(a20,1,true)}%</span> · 외국인 ${n(fo,0,true)}억 · 기관 ${n(og,0,true)}억</span> ${secFlow[s]?chip(secFlow[s]):''}</td></tr>`;
+    rs.sort((a,b)=>(b.avg_dv_20_eok||0)-(a.avg_dv_20_eok||0)).forEach(r=>{
+      const cats=(r.cats||[]).map(c=>`<a href="dashboard.html#${c.id}">${esc(c.name)}</a>`).join(', ');
+      h+=`<tr><td class="l">${r.holding?'<b>':''}${esc(r.name)} (${r.code})${r.holding?'</b> <span class="tag">지주</span>':''}${r.index?` <span class="tag">${esc(r.index)}</span>`:''} ${Watch.btn(r.code,r.name,'그룹: '+g0)}</td>
+        <td class="l mini">${esc(r.note)}</td><td class="l">${cats||'<span class="mini">–</span>'}</td><td class="l">${esc(r.cat_tag||r.tag||'')}</td>
+        <td>${n(r.close,0)}</td><td class="${cls(r.ret_20)}">${n(r.ret_20,1,true)}</td><td class="${cls(r.ret_60)}">${n(r.ret_60,1,true)}</td>
+        <td>${n(r.pos_52w_pct,0)}</td><td class="${cls(r.rs_60)}">${n(r.rs_60,1,true)}</td><td>${n(r.avg_dv_20_eok,0)}</td>
+        <td class="${cls(r.foreign_20_eok)}">${n(r.foreign_20_eok,0,true)}</td><td class="${cls(r.organ_20_eok)}">${n(r.organ_20_eok,0,true)}</td>
+        <td class="l"><a href="${tv(r.code)}" target="_blank">차트</a> · <a href="${nv(r.code)}" target="_blank">네이버</a></td></tr>`;
+    });
+  });
+  return h+'</table></div>';
+}
+function render(){
+  overview();
+  const g=G.groups.find(x=>x.id===cur)||G.groups[0]; cur=g.id;
+  document.querySelectorAll('.oc').forEach(e=>e.classList.toggle('on',e.dataset.g===cur));
+  document.getElementById('detail').innerHTML=`<h2>${esc(g.name)} 계열사 (사업별)</h2>
+    <div class="tabs">${G.groups.map(x=>`<button data-g="${x.id}" class="${x.id===cur?'on':''}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="note">사업 묶음은 20일 평균 수익률 순서. 묶음 옆 판정은 계열사 2개 이상인 묶음만 같은 규칙으로 계산. '대시보드 칸'을 누르면 그 카테고리로 이동합니다. 상태 꼬리표는 그 종목이 속한 칸 기준.</div>
+    ${g.families.map(f=>famBlock(f,g.name)).join('')}`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.g;location.hash=cur;render();});
+}
+if(!G){document.getElementById('detail').innerHTML='그룹 자료가 없습니다. 한국_자금흐름_실행.bat 을 다시 실행하세요.';}
+else{
+  document.getElementById('hdr').textContent=`기준일 ${F.dates[F.dates.length-1]} · ${G.version} · ${G.status}`;
+  cur=(location.hash||'').slice(1)||G.groups[0].id;
+  render();
+  document.getElementById('foot').innerHTML=`그룹 명단: data/groups.json (상장 계열사만, 사업 분류는 손으로 정한 시작값). ${esc(G.dropped||'')}. 현대는 현대차그룹·HD현대그룹·현대백화점그룹을 함께 보여 줍니다. 효성은 2024년 분리된 HS효성을 따로 묶었습니다.`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>관심종목 (장바구니)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--text:#191919;--text2:#666;--line:#e2e2de;--grid:#ececea;--in:#d63a3b;--out:#1b64be;--s1:#257de0;
+  --chip-in-bg:#fde8e8;--chip-out-bg:#e4effc;--chip-nt-bg:#f0f0f0}
+@media (prefers-color-scheme: dark){:root{--bg:#111;--surface:#191919;--text:#efefef;--text2:#9c9c9c;--line:#2c2c2c;--grid:#262626;--in:#eb6263;--out:#338ced;--s1:#338ced;
+  --chip-in-bg:#3a1f1f;--chip-out-bg:#1a2a40;--chip-nt-bg:#2a2a2a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+header{padding:14px 20px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-size:18px;margin:0} .sub{color:var(--text2)}
+.wrap{padding:0 20px 30px;max-width:1500px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 6px}
+.note{color:var(--text2);font-size:12px;line-height:1.6} .mini{color:var(--text2);font-size:11px}
+.chip{border-radius:10px;padding:1px 7px;font-size:11px;white-space:nowrap}
+.chip.in{background:var(--chip-in-bg);color:var(--in)} .chip.out{background:var(--chip-out-bg);color:var(--out)} .chip.nt{background:var(--chip-nt-bg);color:var(--text2)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--text2);font-weight:600;cursor:pointer;background:var(--surface);position:sticky;top:0}
+td.l,th.l{text-align:left} .pos{color:var(--in)} .neg{color:var(--out)}
+a{color:var(--s1)} .tblwrap{overflow:auto}
+button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:5px;padding:3px 9px;cursor:pointer;font:inherit;font-size:12px}
+button.go{background:var(--text);color:var(--surface)}
+input{padding:5px 7px;border:1px solid var(--line);border-radius:5px;font:inherit;background:var(--surface);color:var(--text)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpi{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 8px} .kpi div b{font-size:18px;display:block}
+.tabs button.on{background:var(--text);color:var(--surface)}
+
+/* 휴대폰 화면 */
+@media (max-width:700px){
+  body{font-size:12px}
+  header{padding:10px 10px 4px} h1{font-size:16px}
+  .wrap{padding:0 6px 24px} .card{padding:10px 9px;margin:8px 0}
+  th{white-space:normal;vertical-align:bottom}
+  .tblwrap{-webkit-overflow-scrolling:touch}
+  .tblwrap td:first-child,.tblwrap th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;box-shadow:1px 0 0 var(--grid)}
+  .tblwrap td:first-child{white-space:normal;min-width:110px;max-width:150px}
+  .kpi{gap:12px} .kpi div b{font-size:15px}
+  #q{width:100%!important}
+  #tbl th{white-space:nowrap}
+}
+.livebar{margin-top:8px;padding:6px 10px;border-radius:6px;font-size:12px;background:var(--chip-nt-bg,#f0f0f0);color:var(--text2)}
+.livebar.on{background:var(--chip-in-bg,#fde8e8);color:var(--text)}
+.livebar b{color:var(--text)}
+</style>
+</head>
+<body>
+<header><h1>관심종목 (장바구니)</h1><span class="sub" id="hdr"></span>
+  <a href="dashboard.html">자금 흐름 지도</a> <a href="groups.html">대기업 그룹 관리 창</a> <a href="search.html">종목 검색</a></header>
+<div class="wrap">
+  <div class="card">
+    <div class="bar">
+      <input id="q" list="qlist" placeholder="종목 이름 또는 코드 (예: 안랩, 053800)" style="width:280px"><datalist id="qlist"></datalist>
+      <button class="go" id="qadd">담기</button>
+      <span class="mini">대시보드·그룹 창의 '☆ 담기' 버튼으로도 담을 수 있습니다.</span>
+    </div>
+    <div class="livebar" id="live"></div>
+    <div class="note" style="margin-top:6px">이 창을 열어 두면 장중(평일 9:00~15:30)에는 3분마다 담긴 종목의 현재가를 네이버에서 새로 받습니다 (바탕화면 '관심종목 장바구니' 아이콘으로 열어야 PC 안의 시세 중계기가 같이 켜집니다). 중계기가 없으면(휴대폰 등) 마지막 확정 종가로 계산합니다. 외국인·기관 수급과 칸 판정은 하루 한 번(장 마감 뒤)만 바뀝니다. 수익률은 담은 가격 기준, 지수 대비는 담은 날부터 코스피(코스닥 종목은 코스닥) 변화를 뺀 값. 담은 목록은 이 PC 브라우저에만 저장되므로 가끔 '백업 저장'을 해 두세요. 주문 기능은 없습니다 (실제 매매는 증권사 앱에서).</div>
+  </div>
+  <div class="card">
+    <div class="bar" style="justify-content:space-between"><div class="tabs bar"><button data-t="open" class="on">지금 담긴 종목</button><button data-t="closed">정리한 종목 (테스트 기록)</button></div>
+      <div class="bar"><button id="exp">백업 저장</button><label><button id="impb">백업 불러오기</button><input type="file" id="imp" accept=".json" style="display:none"></label><button id="csv">엑셀용 CSV</button></div></div>
+    <div class="kpi" id="kpi"></div>
+    <div class="tblwrap"><table id="tbl"></table></div>
+  </div>
+</div>
+<script src="dashboard_data.js"></script>
+<script src="watch.js"></script>
+<script>
+const F=window.FLOW||{}, Q=(F.quotes||{}), QS=Q.stocks||{}, QD=Q._dates||[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=(v,d=1,sgn=false)=>v==null||isNaN(v)?'–':(sgn&&v>0?'+':'')+Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cls=v=>v==null||isNaN(v)?'':(v>0?'pos':v<0?'neg':'');
+const tv=c=>`https://www.tradingview.com/chart/?symbol=KRX:${c}`;
+const today=()=>Watch.localDate();
+const memberOf={}; Object.entries(F.members||{}).forEach(([cid,rows])=>rows.forEach(r=>{if(!memberOf[r.code])memberOf[r.code]={...r,cid};}));
+(F.group_view?F.group_view.groups:[]).forEach(g=>g.families.forEach(f=>f.rows.forEach(r=>{if(!memberOf[r.code])memberOf[r.code]={...r,gname:g.name};})));
+let tab='open', sortK=null, sortD=-1;
+document.getElementById('hdr').textContent=QD.length?`가격 기준일 ${QD[QD.length-1]} · 종목 ${Object.keys(QS).length}개 추적 가능`:'가격 자료 없음 (실행 파일을 먼저 실행하세요)';
+document.getElementById('qlist').innerHTML=Object.entries(QS).filter(([,v])=>v.m!=='지수').map(([c,v])=>`<option value="${esc(v.n)} (${c})">`).join('');
+
+function since(code,date){ // 담은 날 이후 종가들
+  const q=QS[code]; if(!q||!q.h) return [];
+  const i=QD.findIndex(d=>d>=date); return i<0?[]:q.h.slice(i).filter(v=>v!=null);
+}
+function benchRet(code,date){
+  const b=(QS[code]&&QS[code].m==='KOSDAQ')?'KOSDAQ':'KOSPI', h=QS[b]; if(!h) return null;
+  const i=QD.findIndex(d=>d>=date); if(i<0) return 0;
+  const j=Math.max(0,i-1); const lb=Watch.live(b); const a=h.h[j], z=lb?lb.price:h.h[h.h.length-1]; return a&&z?(z/a-1)*100:null;
+}
+function verdictOf(code){
+  const m=memberOf[code]; if(!m||!m.cid) return null;
+  const mx=F.matrix[m.cid]; const v=mx&&mx[mx.length-1]; return v?{v:v.v,name:F.meta[m.cid].name,cid:m.cid}:null;
+}
+function rowsOpen(){
+  return Watch.load().items.map(it=>{
+    const q=QS[it.code], lv=Watch.live(it.code), cur=lv?lv.price:(q?q.c:null), ret=cur?(cur/it.price-1)*100:null, path=since(it.code,it.date);
+    if(lv&&cur) path.push(cur);
+    const hi=path.length?Math.max(...path):null, lo=path.length?Math.min(...path):null, br=benchRet(it.code,it.date);
+    const m=memberOf[it.code]||{};
+    return {...it,cur,ret,live:!!lv,d1:lv?lv.pct:(q?q.d1:null),pl:it.qty&&cur?(cur-it.price)*it.qty:null,cost:it.qty?it.price*it.qty:null,
+      hi:hi!=null?(hi/it.price-1)*100:null,lo:lo!=null?(lo/it.price-1)*100:null,bars:path.length,ex:ret!=null&&br!=null?ret-br:null,
+      vd:verdictOf(it.code),tag:m.tag,fo:m.foreign_20_eok,og:m.organ_20_eok};
+  });
+}
+function rowsClosed(){
+  return Watch.load().closed.map(it=>({...it,ret:(it.exit_price/it.price-1)*100,pl:it.qty?(it.exit_price-it.price)*it.qty:null,
+    days:Math.round((new Date(it.exit_date)-new Date(it.date))/864e5)}));
+}
+function sorted(rows){return sortK?rows.slice().sort((a,b)=>((a[sortK]??-1e18)>(b[sortK]??-1e18)?1:-1)*sortD):rows;}
+function render(){
+  const T=document.getElementById('tbl'), K=document.getElementById('kpi');
+  if(tab==='open'){
+    const R=sorted(rowsOpen()), rets=R.map(r=>r.ret).filter(x=>x!=null), exs=R.map(r=>r.ex).filter(x=>x!=null);
+    const cost=R.reduce((s,r)=>s+(r.cost||0),0), pl=R.reduce((s,r)=>s+(r.pl||0),0);
+    K.innerHTML=`<div><span class="mini">담긴 종목</span><b>${R.length}개</b></div>
+      <div><span class="mini">평균 수익률</span><b class="${cls(avg(rets))}">${n(avg(rets),2,true)}%</b></div>
+      <div><span class="mini">평균 지수 대비</span><b class="${cls(avg(exs))}">${n(avg(exs),2,true)}%p</b></div>
+      <div><span class="mini">오른 종목</span><b>${rets.filter(x=>x>0).length} / ${rets.length}</b></div>
+      ${cost?`<div><span class="mini">가상 투자금 · 평가손익 (수량 넣은 종목)</span><b>${n(cost/1e4,0)}만원 · <span class="${cls(pl)}">${n(pl/1e4,0,true)}만원 (${n(pl/cost*100,2,true)}%)</span></b></div>`:''}`;
+    const cols=[['name','종목','l'],['from','담은 곳','l'],['date','담은 날','l'],['price','담은 가격'],['qty','수량'],['cur','현재가'],['d1','전일 %'],['ret','수익률 %'],['ex','지수 대비 %p'],['pl','평가손익 원'],['hi','담은 뒤 최고 %'],['lo','담은 뒤 최저 %'],['bars','거래일'],['vd','칸 판정','l'],['tag','상태','l'],['fo','외국인 20일 억'],['og','기관 20일 억'],['memo','메모','l'],['act','','l']];
+    T.innerHTML='<tr>'+cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr>'+(R.length?R.map(r=>`<tr>
+      <td class="l"><b>${esc(r.name)}</b> (${r.code})</td><td class="l mini">${esc(r.from||'직접')}</td><td class="l">${esc(r.date)}</td>
+      <td>${n(r.price,0)}</td><td>${r.qty?n(r.qty,0):'–'}</td><td>${n(r.cur,0)}${r.live?' <span class="mini" title="장중 시세">●</span>':''}</td><td class="${cls(r.d1)}">${n(r.d1,2,true)}</td>
+      <td class="${cls(r.ret)}"><b>${n(r.ret,2,true)}</b></td><td class="${cls(r.ex)}">${n(r.ex,2,true)}</td><td class="${cls(r.pl)}">${r.pl!=null?n(r.pl,0,true):'–'}</td>
+      <td class="pos">${n(r.hi,1,true)}</td><td class="neg">${n(r.lo,1,true)}</td><td>${r.bars||'–'}</td>
+      <td class="l">${r.vd?`<span class="chip ${r.vd.v==='유입'?'in':r.vd.v==='유출'?'out':'nt'}">${esc(r.vd.v)}</span> <a class="mini" href="dashboard.html#${r.vd.cid}" target="_blank">${esc(r.vd.name)}</a>`:'<span class="mini">칸 밖</span>'}</td>
+      <td class="l">${esc(r.tag||'')}</td><td class="${cls(r.fo)}">${n(r.fo,0,true)}</td><td class="${cls(r.og)}">${n(r.og,0,true)}</td>
+      <td class="l mini" style="white-space:normal;max-width:220px">${esc(r.memo)}</td>
+      <td class="l"><button data-a="edit" data-i="${r.id}">수정</button> <button data-a="close" data-i="${r.id}">정리</button> <button data-a="del" data-i="${r.id}">삭제</button> <a href="${tv(r.code)}" target="_blank">차트</a></td></tr>`).join('')
+      :`<tr><td class="l" colspan="19" style="padding:18px">아직 담은 종목이 없습니다. 위 검색칸이나 대시보드의 '☆ 담기'로 담아 보세요.</td></tr>`);
+  }else{
+    const R=sorted(rowsClosed()), rets=R.map(r=>r.ret);
+    K.innerHTML=`<div><span class="mini">정리한 종목</span><b>${R.length}건</b></div><div><span class="mini">평균 수익률</span><b class="${cls(avg(rets))}">${n(avg(rets),2,true)}%</b></div>
+      <div><span class="mini">이긴 비율</span><b>${R.length?n(rets.filter(x=>x>0).length/R.length*100,0):'–'}%</b></div><div><span class="mini">손익 합 (수량 넣은 건)</span><b class="${cls(R.reduce((s,r)=>s+(r.pl||0),0))}">${n(R.reduce((s,r)=>s+(r.pl||0),0),0,true)}원</b></div>`;
+    const cols=[['name','종목','l'],['from','담은 곳','l'],['date','담은 날','l'],['price','담은 가격'],['exit_date','정리한 날','l'],['exit_price','정리 가격'],['days','보유 일'],['qty','수량'],['ret','수익률 %'],['pl','손익 원'],['memo','메모','l'],['act','','l']];
+    T.innerHTML='<tr>'+cols.map(c=>`<th class="${c[2]||''}" data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr>'+(R.length?R.map(r=>`<tr>
+      <td class="l"><b>${esc(r.name)}</b> (${r.code})</td><td class="l mini">${esc(r.from||'직접')}</td><td class="l">${esc(r.date)}</td><td>${n(r.price,0)}</td>
+      <td class="l">${esc(r.exit_date)}</td><td>${n(r.exit_price,0)}</td><td>${r.days}</td><td>${r.qty?n(r.qty,0):'–'}</td>
+      <td class="${cls(r.ret)}"><b>${n(r.ret,2,true)}</b></td><td class="${cls(r.pl)}">${r.pl!=null?n(r.pl,0,true):'–'}</td><td class="l mini">${esc(r.memo)}</td>
+      <td class="l"><button data-a="delc" data-i="${r.id}">기록 삭제</button></td></tr>`).join('')
+      :`<tr><td class="l" colspan="12" style="padding:18px">정리한 종목이 없습니다. '정리'를 누르면 그 가격으로 빼고 여기에 수익률이 남습니다.</td></tr>`);
+  }
+  T.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k==='act')return;if(sortK===k)sortD*=-1;else{sortK=k;sortD=-1;}render();});
+  T.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.i));
+}
+function avg(a){a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null;}
+function act(a,id){
+  const d=Watch.load(), it=d.items.find(x=>x.id===id)||d.closed.find(x=>x.id===id);
+  if(a==='del'){if(confirm(`${it.name} 을(를) 관심종목에서 삭제할까요? (기록도 남지 않음)`))Watch.remove(id);}
+  else if(a==='delc'){if(confirm(`${it.name} 정리 기록을 삭제할까요?`))Watch.removeClosed(id);}
+  else if(a==='close'){const q=QS[it.code], lv=Watch.live(it.code);const p=prompt(`${it.name} 정리 가격 (원)`,lv?lv.price:(q?q.c:it.price));if(p&&+p>0){const dt=prompt('정리한 날 (YYYY-MM-DD)',today());if(dt)Watch.close(id,+p,dt);}}
+  else if(a==='edit'){const p=prompt('담은 가격 (원)',it.price);if(p===null)return;const qy=prompt('수량 (비우면 없음)',it.qty??'');if(qy===null)return;
+    const m=prompt('메모',it.memo||'');if(m===null)return;Watch.update(id,{price:+p||it.price,qty:qy===''?null:+qy,memo:m});}
+}
+document.getElementById('qadd').onclick=()=>{
+  const v=document.getElementById('q').value.trim(); if(!v) return;
+  const m=v.match(/(\d{6})/); let code=m?m[1]:null;
+  if(!code){const hit=Object.entries(QS).find(([,x])=>x.n===v)||Object.entries(QS).find(([,x])=>x.n&&x.n.includes(v));code=hit?hit[0]:null;}
+  if(!code||!QS[code]){alert('자료에 없는 종목입니다. 지금은 대시보드가 받는 종목(코스피200·코스닥150·섹터 지도·그룹 계열사)만 담을 수 있어요.');return;}
+  Watch.dialog(code,QS[code].n,'직접');document.getElementById('q').value='';
+};
+document.getElementById('q').onkeydown=e=>{if(e.key==='Enter')document.getElementById('qadd').click();};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sortK=null;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render();});
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();}
+document.getElementById('exp').onclick=()=>download(`관심종목_백업_${today()}.json`,JSON.stringify(Watch.load(),null,1),'application/json');
+document.getElementById('impb').onclick=()=>document.getElementById('imp').click();
+document.getElementById('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
+  if(!Array.isArray(d.items))throw 0;if(confirm(`백업의 ${d.items.length}개 종목, 정리 기록 ${(d.closed||[]).length}건으로 바꿀까요? (지금 목록은 덮어씀)`))Watch.save({items:d.items,closed:d.closed||[]});}catch(_){alert('백업 파일이 아닙니다');}});};
+document.getElementById('csv').onclick=()=>{const R=tab==='open'?rowsOpen():rowsClosed();
+  const keys=tab==='open'?['code','name','from','date','price','qty','cur','ret','ex','pl','memo']:['code','name','from','date','price','exit_date','exit_price','days','qty','ret','pl','memo'];
+  download(`관심종목_${tab==='open'?'현재':'정리'}_${today()}.csv`,'\ufeff'+keys.join(',')+'\n'+R.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');};
+/* 장중 시세: PC 안의 시세 중계기(flow/live_server.py, 127.0.0.1:8777)에서 담긴 종목만 받음 */
+const LIVE_URL='http://127.0.0.1:8777', LIVE_EVERY=3*60*1000;
+function kstNow(){const d=new Date();return new Date(d.getTime()+d.getTimezoneOffset()*6e4+9*3600e3);}
+function marketOpen(){const k=kstNow(),wd=k.getDay(),m=k.getHours()*60+k.getMinutes();return wd>=1&&wd<=5&&m>=9*60&&m<=15*60+40;}
+function liveBar(msg,on){const e=document.getElementById('live');e.innerHTML=msg;e.classList.toggle('on',!!on);}
+async function pullLive(){
+  const codes=[...new Set(Watch.load().items.map(x=>x.code))];
+  const closeNote=`마지막 확정 종가 <b>${QD.length?QD[QD.length-1]:'–'}</b> 기준`;
+  if(!codes.length){liveBar(`${closeNote} · 담긴 종목이 없어 장중 시세는 받지 않습니다.`);return;}
+  try{
+    const r=await fetch(`${LIVE_URL}/quotes?codes=${codes.concat(['KOSPI','KOSDAQ']).join(',')}`,{cache:'no-store'});
+    const d=await r.json(); window.KLIVE=d;
+    const any=Object.values(d.quotes||{}).find(x=>x&&x.traded_at);
+    const t=any?String(any.traded_at).replace('T',' ').slice(0,16):d.at.replace('T',' ').slice(0,16);
+    const used=codes.some(c=>Watch.live(c)), open=any&&any.status==='OPEN';
+    const got=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+    if(used) liveBar(`<b>${open?'장중 시세':'오늘 장 마감 시세'}</b> · 네이버 ${t} 기준 · ${got}에 받음 · 장중에는 3분마다 자동 갱신 (현재가 옆 ● 표시)`,open);
+    else liveBar(`${closeNote} · 지금은 장이 열려 있지 않아 확정 종가로 계산합니다 (주말·휴장·개장 전). 시세 중계기는 켜져 있어서 장이 열리면 3분마다 자동 갱신합니다.`);
+    render();
+  }catch(e){
+    window.KLIVE=null;
+    liveBar(`${closeNote} · 장중 시세 중계기가 꺼져 있습니다. 바탕화면 <b>'관심종목 장바구니'</b> 아이콘으로 다시 열면 장중 시세를 받습니다.`);
+  }
+}
+window.addEventListener('watchchange',()=>{render();pullLive();});
+window.addEventListener('storage',render);
+render();
+pullLive();
+setInterval(()=>{if(marketOpen()) pullLive();},LIVE_EVERY);
+</script>
+</body>
+</html>

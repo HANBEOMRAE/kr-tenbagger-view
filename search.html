@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>종목 검색</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--text:#191919;--text2:#666;--line:#e2e2de;--grid:#ececea;--in:#d63a3b;--out:#1b64be;--s1:#257de0;
+  --chip-in-bg:#fde8e8;--chip-out-bg:#e4effc;--chip-nt-bg:#f0f0f0}
+@media (prefers-color-scheme: dark){:root{--bg:#111;--surface:#191919;--text:#efefef;--text2:#9c9c9c;--line:#2c2c2c;--grid:#262626;--in:#eb6263;--out:#338ced;--s1:#338ced;
+  --chip-in-bg:#3a1f1f;--chip-out-bg:#1a2a40;--chip-nt-bg:#2a2a2a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+header{padding:14px 20px 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font-size:18px;margin:0} .sub{color:var(--text2)}
+.wrap{padding:0 20px 30px;max-width:1100px}
+.note{color:var(--text2);font-size:12px;line-height:1.6} .mini{color:var(--text2);font-size:11px}
+.chip{border-radius:10px;padding:1px 7px;font-size:11px;white-space:nowrap}
+.chip.in{background:var(--chip-in-bg);color:var(--in)} .chip.out{background:var(--chip-out-bg);color:var(--out)} .chip.nt{background:var(--chip-nt-bg);color:var(--text2)}
+a{color:var(--s1)}
+@media (max-width:700px){body{font-size:12px} header{padding:10px 10px 4px} h1{font-size:16px} .wrap{padding:0 6px 24px}}
+</style>
+</head>
+<body>
+<header><h1>종목 검색</h1><span class="sub" id="hdr"></span>
+  <a href="dashboard.html">← 자금 흐름 지도로</a> <a href="groups.html" target="_blank">대기업 그룹 창 →</a></header>
+<div class="wrap ssw">
+  <div class="card">
+    <div class="sbox"><input id="ss-q" class="ss-q" autocomplete="off" placeholder="종목명, 코드, 초성으로 찾기 (예: 두산퓨얼셀, 336260, ㄷㅅㅍ)"><div id="ss-sug" class="ss-sug"></div></div>
+    <div class="recent" id="ss-recent"></div>
+    <div class="note" id="ss-scope" style="margin-top:6px"></div>
+  </div>
+  <div id="ss-res"></div>
+</div>
+<script src="dashboard_data.js"></script>
+<script src="stocksearch.js"></script>
+<script>
+const F=window.FLOW||{};
+if(F.dates) document.getElementById('hdr').textContent=`기준일 ${F.dates[F.dates.length-1]} · 생성 ${F.generated}`;
+StockSearch.mount({useHash:true,autofocus:true});
+</script>
+</body>
+</html>
